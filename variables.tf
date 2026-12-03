@@ -35,11 +35,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_object_replications : (
+        alltrue([for item in v.rules : ((can(regex("^\\$root$|^\\$web$|^[0-9a-z-]+$", item.source_container_name))) && (length(item.source_container_name) >= 3 && length(item.source_container_name) <= 63) && (!can(regex("^-", item.source_container_name))))])
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_object_replications : (
+        alltrue([for item in v.rules : ((can(regex("^\\$root$|^\\$web$|^[0-9a-z-]+$", item.destination_container_name))) && (length(item.destination_container_name) >= 3 && length(item.destination_container_name) <= 63) && (!can(regex("^-", item.destination_container_name))))])
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_object_replications : (
         alltrue([for item in v.rules : (item.filter_out_blobs_with_prefix == null || (alltrue([for x in item.filter_out_blobs_with_prefix : length(x) > 0])))])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
