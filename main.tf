@@ -14,5 +14,15 @@ resource "azurerm_storage_object_replication" "storage_object_replications" {
       source_container_name        = rules.value.source_container_name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

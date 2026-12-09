@@ -11,6 +11,11 @@ Required:
         - source_container_name (required)
 Optional:
     - metrics_enabled
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -22,6 +27,12 @@ EOT
       destination_container_name   = string
       filter_out_blobs_with_prefix = optional(set(string))
       source_container_name        = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
